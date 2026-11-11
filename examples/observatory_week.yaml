@@ -1,0 +1,135 @@
+# One week of telescope operator shifts at a small campus observatory.
+# All people and times are made up.
+#
+#   early      07:00-13:00  instrument checks, solar observing   1 operator
+#   evening    17:00-23:00  public nights and class sessions     2 (3 on Fri and Sat)
+#   overnight  23:00-07:00  research observing                   2, at least 1 senior
+
+name: Observatory operators, sample week
+
+rules:
+  min_rest_hours: 8
+  no_consecutive_overnights: true
+  max_overnights_per_week: 2
+  max_shifts_per_day: 1
+  overnight_types: [overnight]
+
+fairness:
+  balance_types: [early, overnight]
+
+weights:
+  hours: 4
+  shift_types: 3
+  deviation: 1
+  preferences: 5
+  stability: 1
+  min_hours: 20
+
+shifts:
+  - days: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+    type: early
+    start: "07:00"
+    end: "13:00"
+    headcount: 1
+  - days: [Mon, Tue, Wed, Thu, Sun]
+    type: evening
+    start: "17:00"
+    end: "23:00"
+    headcount: 2
+  - days: [Fri, Sat]
+    type: evening
+    start: "17:00"
+    end: "23:00"
+    headcount: 3
+  - days: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+    type: overnight
+    start: "23:00"
+    end: "07:00"
+    headcount: 2
+    roles: {senior: 1}
+
+people:
+  - name: Avery
+    max_hours: 28
+    roles: [senior]
+    avoids: {days: [Sun]}
+
+  - name: Bilal
+    max_hours: 24
+    min_hours: 12
+    blocked:
+      - {days: [Mon, Wed, Fri], start: "09:00", end: "11:50", label: class}
+    prefers: {types: [evening]}
+
+  - name: Chiara
+    max_hours: 24
+    roles: [senior]
+    blocked:
+      - {days: [Tue, Thu], start: "10:00", end: "12:30", label: class}
+      - {day: Wed, start: "18:00", end: "21:00", label: seminar}
+
+  - name: Dmitri
+    max_hours: 20
+    min_hours: 12
+    blocked:
+      - {days: [Mon, Wed], start: "08:30", end: "11:00", label: class}
+
+  - name: Elena
+    max_hours: 20
+    blocked:
+      - {days: [Tue, Thu], start: "13:00", end: "16:00", label: class}
+      - {day: Sat, start: "00:00", end: "24:00", label: away}
+
+  - name: Farid
+    max_hours: 28
+    roles: [senior]
+    blocked:
+      - {days: [Mon, Wed, Fri], start: "18:30", end: "20:00", label: class}
+
+  - name: Greta
+    max_hours: 24
+    blocked:
+      - {days: [Tue, Thu], start: "09:00", end: "10:15", label: class}
+    avoids: {types: [overnight]}
+
+  - name: Hiro
+    max_hours: 20
+    blocked:
+      - {days: [Mon, Tue, Wed, Thu, Fri], start: "11:00", end: "12:15", label: class}
+    prefers: {types: [overnight]}
+
+  - name: Imani
+    max_hours: 24
+    roles: [senior]
+    # Only free on weekends and on weekday nights.
+    available:
+      - {days: [Sat, Sun], start: "00:00", end: "24:00"}
+      - {days: [Mon, Tue, Wed, Thu, Fri], start: "17:00", end: "08:00"}
+
+  - name: Jonas
+    max_hours: 16
+    blocked:
+      - {day: Thu, start: "17:00", end: "22:00", label: rehearsal}
+    prefers: {types: [early]}
+
+  - name: Kavya
+    max_hours: 28
+    roles: [senior]
+    blocked:
+      - {day: Tue, start: "19:00", end: "22:00", label: class}
+    prefers: {days: [Sat, Sun]}
+    avoids: {types: [early]}
+
+  - name: Luca
+    max_hours: 12
+    blocked:
+      - {days: [Mon, Tue, Wed, Thu, Fri], start: "08:00", end: "15:00", label: class}
+    prefers: {types: [evening]}
+
+# Last week's pattern. Keeping these where it costs nothing else helps people
+# who plan around a regular slot.
+previous_week:
+  - {person: Hiro, day: Mon, type: overnight}
+  - {person: Kavya, day: Sat, type: evening}
+  - {person: Jonas, day: Tue, type: early}
+  - {person: Avery, day: Wed, type: overnight}

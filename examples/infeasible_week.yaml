@@ -1,0 +1,26 @@
+# A small two-day roster that cannot be filled. Run:
+#   fairshift explain examples/infeasible_week.yaml
+
+name: Short-staffed nights
+
+rules:
+  min_rest_hours: 10
+  no_consecutive_overnights: true
+
+shifts:
+  - {day: Mon, type: overnight, start: "23:00", end: "07:00", headcount: 2}
+  - {day: Tue, type: evening, start: "15:00", end: "23:00", headcount: 2}
+  - {day: Tue, type: overnight, start: "23:00", end: "07:00", headcount: 2}
+
+people:
+  - {name: Ana, max_hours: 24}
+  - {name: Ben, max_hours: 24}
+  - name: Cleo
+    max_hours: 24
+    blocked:
+      - {day: Tue, start: "21:00", end: "23:59", label: lab}
+  - {name: Dev, max_hours: 24}
+  - name: Eli
+    max_hours: 24
+    available:
+      - {day: Tue, start: "15:00", end: "23:00"}

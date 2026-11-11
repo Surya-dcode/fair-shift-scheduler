@@ -1,0 +1,49 @@
+Observatory operators, sample week
+
+Status: feasible (best found within the time limit, not proven optimal).
+12 people, 21 shifts, 37 slots, 250 person-hours.
+Hard rules: all met.
+
+Schedule
+  Mon early      07:00-13:00  Avery
+  Mon evening    17:00-23:00  Bilal, Greta
+  Mon overnight  23:00-07:00  Chiara, Hiro
+  Tue early      07:00-13:00  Jonas
+  Tue evening    17:00-23:00  Bilal, Elena
+  Tue overnight  23:00-07:00  Farid, Imani
+  Wed early      07:00-13:00  Chiara
+  Wed evening    17:00-23:00  Greta, Kavya
+  Wed overnight  23:00-07:00  Avery, Elena
+  Thu early      07:00-13:00  Farid
+  Thu evening    17:00-23:00  Bilal, Kavya
+  Thu overnight  23:00-07:00  Dmitri, Imani
+  Fri early      07:00-13:00  Elena
+  Fri evening    17:00-23:00  Bilal, Greta, Luca
+  Fri overnight  23:00-07:00  Avery, Jonas
+  Sat early      07:00-13:00  Imani
+  Sat evening    17:00-23:00  Avery, Farid, Kavya
+  Sat overnight  23:00-07:00  Chiara, Dmitri
+  Sun early      07:00-13:00  Greta
+  Sun evening    17:00-23:00  Farid, Luca
+  Sun overnight  23:00-07:00  Hiro, Kavya
+
+People
+  name    hours  share   max  early  evening  overnight  pref  avoid
+  Avery      28   26.1    28      1        1          2     0      0
+  Bilal      24   22.4    24      0        4          0     4      0
+  Chiara     22   22.4    24      1        0          2     0      0
+  Dmitri     16   18.7    20      0        0          2     0      0
+  Elena      20   18.7    20      1        1          1     0      0
+  Farid      26   26.1    28      1        2          1     0      0
+  Greta      24   22.4    24      1        3          0     0      0
+  Hiro       16   18.7    20      0        0          2     2      0
+  Imani      22   22.4    24      1        0          2     0      0
+  Jonas      14   14.9    16      1        0          1     1      0
+  Kavya      26   26.1    28      0        3          1     2      0
+  Luca       12   11.2    12      0        2          0     2      0
+
+Fairness (people who can work the metric; share = fair share given availability)
+  hours      min 12, max 28, spread 16 hours; actual/share 0.86 to 1.07; spread from share 4.5; Gini 0.135 (0.041 normalized)
+  early      min 0, max 1, spread 1 shift; actual/share 0.00 to 2.43; spread from share 1.4; Gini 0.364 (0.468 normalized)
+  overnight  min 0, max 2, spread 2 shifts; actual/share 0.00 to 1.50; spread from share 2.0; Gini 0.312 (0.312 normalized)
+  preferences: 11 preferred assignments, 0 avoided assignments

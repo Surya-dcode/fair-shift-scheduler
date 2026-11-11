@@ -1,0 +1,20 @@
+No schedule meets every hard rule.
+
+Shifts that cannot be filled
+  - Tue overnight needs 2 people; only 1 is available and allowed after the no back-to-back overnights rule and the 10 h rest rule.
+      can work it: Ana
+      not available: Cleo (blocked by lab, Tue 21:00-23:59); Eli (outside their available hours)
+      stopped by a rule: Ben (works Mon overnight; no back-to-back overnights); Dev (works Tue evening; needs 10 h rest)
+
+Smallest set of requirements that cannot all hold
+  - Mon overnight needs 2 people
+  - Tue evening needs 2 people
+  - Tue overnight needs 2 people
+  - Ana may not work overnights on consecutive nights
+  - Ana needs at least 10 h rest between shifts
+  - Ben may not work overnights on consecutive nights
+  - Ben needs at least 10 h rest between shifts
+  - Dev may not work overnights on consecutive nights
+  - Dev needs at least 10 h rest between shifts
+
+To fix it, make one more person available for a listed shift, lower its headcount, or relax one of the listed rules.

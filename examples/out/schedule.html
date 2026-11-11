@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Observatory operators, sample week</title>
+<style>
+:root {
+  --bg: #f6f5f2; --panel: #ffffff; --ink: #1f2328; --muted: #5d6470;
+  --line: #dedbd3; --soft: #efede7; --accent: #2b5fd9; --dim: 0.28;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a; --panel: #1e2125; --ink: #e8e6e1; --muted: #9aa0a8;
+    --line: #33373d; --soft: #262a2f; --accent: #7ea2ff; --dim: 0.25;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 0 0 12px; }
+.sub { color: var(--muted); margin: 0 0 18px; }
+.ok { color: #2f8a4f; font-weight: 600; }
+.bad { color: #c0392b; font-weight: 600; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 14px; margin-bottom: 16px; }
+.controls label { color: var(--muted); }
+select { font: inherit; color: var(--ink); background: var(--soft); border: 1px solid var(--line);
+  border-radius: 6px; padding: 4px 8px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin-left: auto; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px;
+  border-radius: 3px; background: var(--c); margin-right: 6px; vertical-align: -1px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.layout > * { min-width: 0; }
+@media (max-width: 980px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.cal-scroll { overflow-x: auto; }
+.cal { display: grid; gap: 6px; min-width: 760px; }
+.cal .head { font-weight: 600; text-align: center; padding: 4px 0; }
+.cal .head small { display: block; font-weight: 400; color: var(--muted); }
+.cal .rowlabel { font-weight: 600; text-transform: capitalize; padding-top: 8px; color: var(--muted); }
+.cell { display: flex; flex-direction: column; gap: 6px; }
+.shift { border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 7px;
+  background: var(--soft); padding: 6px 7px; transition: opacity .15s; }
+.shift .t { font-size: 12px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.chip { font-size: 12px; padding: 1px 7px; border-radius: 999px; background: var(--panel);
+  border: 1px solid var(--line); }
+.chip.me { background: var(--c); border-color: var(--c); color: #fff; font-weight: 600; }
+body.filtering .shift:not(.match) { opacity: var(--dim); }
+body.only .shift:not(.match) { display: none; }
+.metric { padding: 10px 0; border-top: 1px solid var(--line); }
+.metric:first-of-type { border-top: 0; padding-top: 0; }
+.metric h3 { font-size: 13px; margin: 0 0 4px; text-transform: capitalize; }
+.nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0 8px; }
+.nums div { background: var(--soft); border-radius: 6px; padding: 4px 6px; }
+.nums b { display: block; font-size: 14px; }
+.nums span { font-size: 11px; color: var(--muted); }
+.bars { display: grid; grid-template-columns: 64px 1fr 34px; gap: 3px 8px; align-items: center; font-size: 12px; }
+.bar { position: relative; height: 10px; background: var(--soft); border-radius: 5px; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 5px; opacity: .8; }
+.bar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.bars .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bars .v { text-align: right; color: var(--muted); }
+.bars .sel { font-weight: 700; color: var(--ink); }
+.note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; text-transform: capitalize; }
+tr.sel td { background: var(--soft); font-weight: 600; }
+.table-scroll { overflow-x: auto; }
+.people { margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class='wrap'>
+<h1>Observatory operators, sample week</h1>
+<p class='sub'>Solver status: <span class=''>feasible</span> · 12 people · 21 shifts · 37 slots · 250 person-hours</p>
+<div class='controls'><label for='person'>Show</label><select id='person'>
+<option value=''>Everyone</option>
+<option value='Avery'>Avery</option>
+<option value='Bilal'>Bilal</option>
+<option value='Chiara'>Chiara</option>
+<option value='Dmitri'>Dmitri</option>
+<option value='Elena'>Elena</option>
+<option value='Farid'>Farid</option>
+<option value='Greta'>Greta</option>
+<option value='Hiro'>Hiro</option>
+<option value='Imani'>Imani</option>
+<option value='Jonas'>Jonas</option>
+<option value='Kavya'>Kavya</option>
+<option value='Luca'>Luca</option>
+</select><label><input type='checkbox' id='only'> only their shifts</label>
+<div class='legend'>
+<span style='--c:#d08a16'>early</span>
+<span style='--c:#7a5cc4'>evening</span>
+<span style='--c:#3b5bb5'>overnight</span>
+</div></div>
+<div class='layout'><div>
+<section class='card'><h2>Week</h2><div class='cal-scroll'>
+<div class='cal' style='grid-template-columns: 80px repeat(7, minmax(0, 1fr))'>
+<div></div>
+<div class='head'>Mon</div>
+<div class='head'>Tue</div>
+<div class='head'>Wed</div>
+<div class='head'>Thu</div>
+<div class='head'>Fri</div>
+<div class='head'>Sat</div>
+<div class='head'>Sun</div>
+<div class='rowlabel'>early</div>
+<div class='cell'>
+<div class='shift' style='--c:#d08a16' data-people='Avery' title='Mon early, needs 1'>
+<div class='t'>07:00-13:00</div><div class='chips'>
+<span class='chip' data-name='Avery'>Avery</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#d08a16' data-people='Jonas' title='Tue early, needs 1'>
+<div class='t'>07:00-13:00</div><div class='chips'>
+<span class='chip' data-name='Jonas'>Jonas</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#d08a16' data-people='Chiara' title='Wed early, needs 1'>
+<div class='t'>07:00-13:00</div><div class='chips'>
+<span class='chip' data-name='Chiara'>Chiara</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#d08a16' data-people='Farid' title='Thu early, needs 1'>
+<div class='t'>07:00-13:00</div><div class='chips'>
+<span class='chip' data-name='Farid'>Farid</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#d08a16' data-people='Elena' title='Fri early, needs 1'>
+<div class='t'>07:00-13:00</div><div class='chips'>
+<span class='chip' data-name='Elena'>Elena</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#d08a16' data-people='Imani' title='Sat early, needs 1'>
+<div class='t'>07:00-13:00</div><div class='chips'>
+<span class='chip' data-name='Imani'>Imani</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#d08a16' data-people='Greta' title='Sun early, needs 1'>
+<div class='t'>07:00-13:00</div><div class='chips'>
+<span class='chip' data-name='Greta'>Greta</span>
+</div></div>
+</div>
+<div class='rowlabel'>evening</div>
+<div class='cell'>
+<div class='shift' style='--c:#7a5cc4' data-people='Bilal|Greta' title='Mon evening, needs 2'>
+<div class='t'>17:00-23:00</div><div class='chips'>
+<span class='chip' data-name='Bilal'>Bilal</span>
+<span class='chip' data-name='Greta'>Greta</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#7a5cc4' data-people='Bilal|Elena' title='Tue evening, needs 2'>
+<div class='t'>17:00-23:00</div><div class='chips'>
+<span class='chip' data-name='Bilal'>Bilal</span>
+<span class='chip' data-name='Elena'>Elena</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#7a5cc4' data-people='Greta|Kavya' title='Wed evening, needs 2'>
+<div class='t'>17:00-23:00</div><div class='chips'>
+<span class='chip' data-name='Greta'>Greta</span>
+<span class='chip' data-name='Kavya'>Kavya</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#7a5cc4' data-people='Bilal|Kavya' title='Thu evening, needs 2'>
+<div class='t'>17:00-23:00</div><div class='chips'>
+<span class='chip' data-name='Bilal'>Bilal</span>
+<span class='chip' data-name='Kavya'>Kavya</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#7a5cc4' data-people='Bilal|Greta|Luca' title='Fri evening, needs 3'>
+<div class='t'>17:00-23:00</div><div class='chips'>
+<span class='chip' data-name='Bilal'>Bilal</span>
+<span class='chip' data-name='Greta'>Greta</span>
+<span class='chip' data-name='Luca'>Luca</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#7a5cc4' data-people='Avery|Farid|Kavya' title='Sat evening, needs 3'>
+<div class='t'>17:00-23:00</div><div class='chips'>
+<span class='chip' data-name='Avery'>Avery</span>
+<span class='chip' data-name='Farid'>Farid</span>
+<span class='chip' data-name='Kavya'>Kavya</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#7a5cc4' data-people='Farid|Luca' title='Sun evening, needs 2'>
+<div class='t'>17:00-23:00</div><div class='chips'>
+<span class='chip' data-name='Farid'>Farid</span>
+<span class='chip' data-name='Luca'>Luca</span>
+</div></div>
+</div>
+<div class='rowlabel'>overnight</div>
+<div class='cell'>
+<div class='shift' style='--c:#3b5bb5' data-people='Chiara|Hiro' title='Mon overnight, needs 2'>
+<div class='t'>23:00-07:00</div><div class='chips'>
+<span class='chip' data-name='Chiara'>Chiara</span>
+<span class='chip' data-name='Hiro'>Hiro</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#3b5bb5' data-people='Farid|Imani' title='Tue overnight, needs 2'>
+<div class='t'>23:00-07:00</div><div class='chips'>
+<span class='chip' data-name='Farid'>Farid</span>
+<span class='chip' data-name='Imani'>Imani</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#3b5bb5' data-people='Avery|Elena' title='Wed overnight, needs 2'>
+<div class='t'>23:00-07:00</div><div class='chips'>
+<span class='chip' data-name='Avery'>Avery</span>
+<span class='chip' data-name='Elena'>Elena</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#3b5bb5' data-people='Dmitri|Imani' title='Thu overnight, needs 2'>
+<div class='t'>23:00-07:00</div><div class='chips'>
+<span class='chip' data-name='Dmitri'>Dmitri</span>
+<span class='chip' data-name='Imani'>Imani</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#3b5bb5' data-people='Avery|Jonas' title='Fri overnight, needs 2'>
+<div class='t'>23:00-07:00</div><div class='chips'>
+<span class='chip' data-name='Avery'>Avery</span>
+<span class='chip' data-name='Jonas'>Jonas</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#3b5bb5' data-people='Chiara|Dmitri' title='Sat overnight, needs 2'>
+<div class='t'>23:00-07:00</div><div class='chips'>
+<span class='chip' data-name='Chiara'>Chiara</span>
+<span class='chip' data-name='Dmitri'>Dmitri</span>
+</div></div>
+</div>
+<div class='cell'>
+<div class='shift' style='--c:#3b5bb5' data-people='Hiro|Kavya' title='Sun overnight, needs 2'>
+<div class='t'>23:00-07:00</div><div class='chips'>
+<span class='chip' data-name='Hiro'>Hiro</span>
+<span class='chip' data-name='Kavya'>Kavya</span>
+</div></div>
+</div>
+</div></div></section>
+<section class='card people'><h2>People</h2><div class='table-scroll'><table><thead><tr>
+<th>person</th><th>hours</th><th>fair share</th><th>max</th><th>early</th><th>evening</th><th>overnight</th><th>preferred</th><th>avoided</th></tr></thead><tbody>
+<tr data-row='Avery'><td>Avery</td><td>28</td><td>26.1</td><td>28</td><td>1</td><td>1</td><td>2</td><td>0</td><td>0</td></tr>
+<tr data-row='Bilal'><td>Bilal</td><td>24</td><td>22.4</td><td>24</td><td>0</td><td>4</td><td>0</td><td>4</td><td>0</td></tr>
+<tr data-row='Chiara'><td>Chiara</td><td>22</td><td>22.4</td><td>24</td><td>1</td><td>0</td><td>2</td><td>0</td><td>0</td></tr>
+<tr data-row='Dmitri'><td>Dmitri</td><td>16</td><td>18.7</td><td>20</td><td>0</td><td>0</td><td>2</td><td>0</td><td>0</td></tr>
+<tr data-row='Elena'><td>Elena</td><td>20</td><td>18.7</td><td>20</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr data-row='Farid'><td>Farid</td><td>26</td><td>26.1</td><td>28</td><td>1</td><td>2</td><td>1</td><td>0</td><td>0</td></tr>
+<tr data-row='Greta'><td>Greta</td><td>24</td><td>22.4</td><td>24</td><td>1</td><td>3</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-row='Hiro'><td>Hiro</td><td>16</td><td>18.7</td><td>20</td><td>0</td><td>0</td><td>2</td><td>2</td><td>0</td></tr>
+<tr data-row='Imani'><td>Imani</td><td>22</td><td>22.4</td><td>24</td><td>1</td><td>0</td><td>2</td><td>0</td><td>0</td></tr>
+<tr data-row='Jonas'><td>Jonas</td><td>14</td><td>14.9</td><td>16</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr data-row='Kavya'><td>Kavya</td><td>26</td><td>26.1</td><td>28</td><td>0</td><td>3</td><td>1</td><td>2</td><td>0</td></tr>
+<tr data-row='Luca'><td>Luca</td><td>12</td><td>11.2</td><td>12</td><td>0</td><td>2</td><td>0</td><td>2</td><td>0</td></tr>
+</tbody></table></div></section></div>
+<aside class='card'><h2>Fairness</h2>
+<div class='metric'>
+<h3>total hours</h3><div class='nums'>
+<div><b>12</b><span>min</span></div>
+<div><b>28</b><span>max</span></div>
+<div><b>16</b><span>spread</span></div>
+<div><b>0.14</b><span>Gini</span></div>
+</div><div class='bars'>
+<span class='n' data-row='Avery'>Avery</span>
+<span class='bar' title='actual 28, fair share 26.1'><i style='width:100.0%'></i><u style='left:93.3%'></u></span>
+<span class='v'>28</span>
+<span class='n' data-row='Bilal'>Bilal</span>
+<span class='bar' title='actual 24, fair share 22.4'><i style='width:85.7%'></i><u style='left:80.0%'></u></span>
+<span class='v'>24</span>
+<span class='n' data-row='Chiara'>Chiara</span>
+<span class='bar' title='actual 22, fair share 22.4'><i style='width:78.6%'></i><u style='left:80.0%'></u></span>
+<span class='v'>22</span>
+<span class='n' data-row='Dmitri'>Dmitri</span>
+<span class='bar' title='actual 16, fair share 18.7'><i style='width:57.1%'></i><u style='left:66.6%'></u></span>
+<span class='v'>16</span>
+<span class='n' data-row='Elena'>Elena</span>
+<span class='bar' title='actual 20, fair share 18.7'><i style='width:71.4%'></i><u style='left:66.6%'></u></span>
+<span class='v'>20</span>
+<span class='n' data-row='Farid'>Farid</span>
+<span class='bar' title='actual 26, fair share 26.1'><i style='width:92.9%'></i><u style='left:93.3%'></u></span>
+<span class='v'>26</span>
+<span class='n' data-row='Greta'>Greta</span>
+<span class='bar' title='actual 24, fair share 22.4'><i style='width:85.7%'></i><u style='left:80.0%'></u></span>
+<span class='v'>24</span>
+<span class='n' data-row='Hiro'>Hiro</span>
+<span class='bar' title='actual 16, fair share 18.7'><i style='width:57.1%'></i><u style='left:66.6%'></u></span>
+<span class='v'>16</span>
+<span class='n' data-row='Imani'>Imani</span>
+<span class='bar' title='actual 22, fair share 22.4'><i style='width:78.6%'></i><u style='left:80.0%'></u></span>
+<span class='v'>22</span>
+<span class='n' data-row='Jonas'>Jonas</span>
+<span class='bar' title='actual 14, fair share 14.9'><i style='width:50.0%'></i><u style='left:53.3%'></u></span>
+<span class='v'>14</span>
+<span class='n' data-row='Kavya'>Kavya</span>
+<span class='bar' title='actual 26, fair share 26.1'><i style='width:92.9%'></i><u style='left:93.3%'></u></span>
+<span class='v'>26</span>
+<span class='n' data-row='Luca'>Luca</span>
+<span class='bar' title='actual 12, fair share 11.2'><i style='width:42.9%'></i><u style='left:40.0%'></u></span>
+<span class='v'>12</span>
+</div>
+<p class='note'>actual / fair share: 0.86 to 1.07. The tick marks each person's fair share.</p></div>
+<div class='metric'>
+<h3>early shifts</h3><div class='nums'>
+<div><b>0</b><span>min</span></div>
+<div><b>1</b><span>max</span></div>
+<div><b>1</b><span>spread</span></div>
+<div><b>0.36</b><span>Gini</span></div>
+</div><div class='bars'>
+<span class='n' data-row='Avery'>Avery</span>
+<span class='bar' title='actual 1, fair share 0.8'><i style='width:100.0%'></i><u style='left:82.4%'></u></span>
+<span class='v'>1</span>
+<span class='n' data-row='Bilal'>Bilal</span>
+<span class='bar' title='actual 0, fair share 0.8'><i style='width:0.0%'></i><u style='left:82.4%'></u></span>
+<span class='v'>0</span>
+<span class='n' data-row='Chiara'>Chiara</span>
+<span class='bar' title='actual 1, fair share 0.8'><i style='width:100.0%'></i><u style='left:82.4%'></u></span>
+<span class='v'>1</span>
+<span class='n' data-row='Dmitri'>Dmitri</span>
+<span class='bar' title='actual 0, fair share 0.6'><i style='width:0.0%'></i><u style='left:61.8%'></u></span>
+<span class='v'>0</span>
+<span class='n' data-row='Elena'>Elena</span>
+<span class='bar' title='actual 1, fair share 0.6'><i style='width:100.0%'></i><u style='left:61.8%'></u></span>
+<span class='v'>1</span>
+<span class='n' data-row='Farid'>Farid</span>
+<span class='bar' title='actual 1, fair share 0.8'><i style='width:100.0%'></i><u style='left:82.4%'></u></span>
+<span class='v'>1</span>
+<span class='n' data-row='Greta'>Greta</span>
+<span class='bar' title='actual 1, fair share 0.8'><i style='width:100.0%'></i><u style='left:82.4%'></u></span>
+<span class='v'>1</span>
+<span class='n' data-row='Hiro'>Hiro</span>
+<span class='bar' title='actual 0, fair share 0.4'><i style='width:0.0%'></i><u style='left:41.2%'></u></span>
+<span class='v'>0</span>
+<span class='n' data-row='Imani'>Imani</span>
+<span class='bar' title='actual 1, fair share 0.4'><i style='width:100.0%'></i><u style='left:41.2%'></u></span>
+<span class='v'>1</span>
+<span class='n' data-row='Jonas'>Jonas</span>
+<span class='bar' title='actual 1, fair share 0.4'><i style='width:100.0%'></i><u style='left:41.2%'></u></span>
+<span class='v'>1</span>
+<span class='n' data-row='Kavya'>Kavya</span>
+<span class='bar' title='actual 0, fair share 0'><i style='width:0.0%'></i><u style='left:0.0%'></u></span>
+<span class='v'>0</span>
+<span class='n' data-row='Luca'>Luca</span>
+<span class='bar' title='actual 0, fair share 0.4'><i style='width:0.0%'></i><u style='left:41.2%'></u></span>
+<span class='v'>0</span>
+</div>
+<p class='note'>actual / fair share: 0.00 to 2.43. The tick marks each person's fair share.</p></div>
+<div class='metric'>
+<h3>overnight shifts</h3><div class='nums'>
+<div><b>0</b><span>min</span></div>
+<div><b>2</b><span>max</span></div>
+<div><b>2</b><span>spread</span></div>
+<div><b>0.31</b><span>Gini</span></div>
+</div><div class='bars'>
+<span class='n' data-row='Avery'>Avery</span>
+<span class='bar' title='actual 2, fair share 1.3'><i style='width:100.0%'></i><u style='left:66.7%'></u></span>
+<span class='v'>2</span>
+<span class='n' data-row='Bilal'>Bilal</span>
+<span class='bar' title='actual 0, fair share 1.3'><i style='width:0.0%'></i><u style='left:66.7%'></u></span>
+<span class='v'>0</span>
+<span class='n' data-row='Chiara'>Chiara</span>
+<span class='bar' title='actual 2, fair share 1.3'><i style='width:100.0%'></i><u style='left:66.7%'></u></span>
+<span class='v'>2</span>
+<span class='n' data-row='Dmitri'>Dmitri</span>
+<span class='bar' title='actual 2, fair share 1.3'><i style='width:100.0%'></i><u style='left:66.7%'></u></span>
+<span class='v'>2</span>
+<span class='n' data-row='Elena'>Elena</span>
+<span class='bar' title='actual 1, fair share 1.3'><i style='width:50.0%'></i><u style='left:66.7%'></u></span>
+<span class='v'>1</span>
+<span class='n' data-row='Farid'>Farid</span>
+<span class='bar' title='actual 1, fair share 1.3'><i style='width:50.0%'></i><u style='left:66.7%'></u></span>
+<span class='v'>1</span>
+<span class='n' data-row='Greta'>Greta</span>
+<span class='bar' title='actual 0, fair share 0'><i style='width:0.0%'></i><u style='left:0.0%'></u></span>
+<span class='v'>0</span>
+<span class='n' data-row='Hiro'>Hiro</span>
+<span class='bar' title='actual 2, fair share 1.3'><i style='width:100.0%'></i><u style='left:66.7%'></u></span>
+<span class='v'>2</span>
+<span class='n' data-row='Imani'>Imani</span>
+<span class='bar' title='actual 2, fair share 1.3'><i style='width:100.0%'></i><u style='left:66.7%'></u></span>
+<span class='v'>2</span>
+<span class='n' data-row='Jonas'>Jonas</span>
+<span class='bar' title='actual 1, fair share 1.3'><i style='width:50.0%'></i><u style='left:66.7%'></u></span>
+<span class='v'>1</span>
+<span class='n' data-row='Kavya'>Kavya</span>
+<span class='bar' title='actual 1, fair share 1.3'><i style='width:50.0%'></i><u style='left:66.7%'></u></span>
+<span class='v'>1</span>
+<span class='n' data-row='Luca'>Luca</span>
+<span class='bar' title='actual 0, fair share 0.7'><i style='width:0.0%'></i><u style='left:33.3%'></u></span>
+<span class='v'>0</span>
+</div>
+<p class='note'>actual / fair share: 0.00 to 1.50. The tick marks each person's fair share.</p></div>
+<p class='note'>Fair share splits the week's demand in proportion to what each person can work (availability, max hours, overnight limits), so less availability is not counted as unfair.</p>
+</aside></div></div>
+<script>
+(function () {
+  var sel = document.getElementById('person');
+  var only = document.getElementById('only');
+  function apply() {
+    var who = sel.value;
+    document.body.classList.toggle('filtering', who !== '');
+    document.body.classList.toggle('only', who !== '' && only.checked);
+    document.querySelectorAll('.shift').forEach(function (el) {
+      var names = el.getAttribute('data-people').split('|');
+      el.classList.toggle('match', who !== '' && names.indexOf(who) >= 0);
+    });
+    document.querySelectorAll('.chip').forEach(function (el) {
+      el.classList.toggle('me', el.getAttribute('data-name') === who);
+    });
+    document.querySelectorAll('[data-row]').forEach(function (el) {
+      el.classList.toggle('sel', el.getAttribute('data-row') === who);
+    });
+  }
+  // A link ending in #Name opens the page filtered to that person.
+  var start = decodeURIComponent(location.hash.slice(1));
+  if (start && Array.prototype.some.call(sel.options, function (o) { return o.value === start; })) {
+    sel.value = start;
+  }
+  sel.addEventListener('change', function () {
+    history.replaceState(null, '', sel.value ? '#' + encodeURIComponent(sel.value) : location.pathname);
+    apply();
+  });
+  only.addEventListener('change', apply);
+  apply();
+})();
+</script>
+</body>
+</html>

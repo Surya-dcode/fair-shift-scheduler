@@ -1,0 +1,198 @@
+{
+  "status": "feasible",
+  "metrics": [
+    {
+      "metric": "hours",
+      "unit": "hours",
+      "min": 12.0,
+      "max": 28.0,
+      "spread": 16.0,
+      "deviation_spread": 4.54,
+      "share_ratio_min": 0.86,
+      "share_ratio_max": 1.07,
+      "gini": 0.135,
+      "gini_normalized": 0.041,
+      "people": {
+        "Avery": {
+          "actual": 28.0,
+          "fair_share": 26.12
+        },
+        "Bilal": {
+          "actual": 24.0,
+          "fair_share": 22.39
+        },
+        "Chiara": {
+          "actual": 22.0,
+          "fair_share": 22.39
+        },
+        "Dmitri": {
+          "actual": 16.0,
+          "fair_share": 18.66
+        },
+        "Elena": {
+          "actual": 20.0,
+          "fair_share": 18.66
+        },
+        "Farid": {
+          "actual": 26.0,
+          "fair_share": 26.12
+        },
+        "Greta": {
+          "actual": 24.0,
+          "fair_share": 22.39
+        },
+        "Hiro": {
+          "actual": 16.0,
+          "fair_share": 18.66
+        },
+        "Imani": {
+          "actual": 22.0,
+          "fair_share": 22.39
+        },
+        "Jonas": {
+          "actual": 14.0,
+          "fair_share": 14.93
+        },
+        "Kavya": {
+          "actual": 26.0,
+          "fair_share": 26.12
+        },
+        "Luca": {
+          "actual": 12.0,
+          "fair_share": 11.19
+        }
+      }
+    },
+    {
+      "metric": "early",
+      "unit": "shifts",
+      "min": 0.0,
+      "max": 1.0,
+      "spread": 1.0,
+      "deviation_spread": 1.41,
+      "share_ratio_min": 0.0,
+      "share_ratio_max": 2.43,
+      "gini": 0.364,
+      "gini_normalized": 0.468,
+      "people": {
+        "Avery": {
+          "actual": 1.0,
+          "fair_share": 0.82
+        },
+        "Bilal": {
+          "actual": 0.0,
+          "fair_share": 0.82
+        },
+        "Chiara": {
+          "actual": 1.0,
+          "fair_share": 0.82
+        },
+        "Dmitri": {
+          "actual": 0.0,
+          "fair_share": 0.62
+        },
+        "Elena": {
+          "actual": 1.0,
+          "fair_share": 0.62
+        },
+        "Farid": {
+          "actual": 1.0,
+          "fair_share": 0.82
+        },
+        "Greta": {
+          "actual": 1.0,
+          "fair_share": 0.82
+        },
+        "Hiro": {
+          "actual": 0.0,
+          "fair_share": 0.41
+        },
+        "Imani": {
+          "actual": 1.0,
+          "fair_share": 0.41
+        },
+        "Jonas": {
+          "actual": 1.0,
+          "fair_share": 0.41
+        },
+        "Kavya": {
+          "actual": 0.0,
+          "fair_share": 0.0
+        },
+        "Luca": {
+          "actual": 0.0,
+          "fair_share": 0.41
+        }
+      }
+    },
+    {
+      "metric": "overnight",
+      "unit": "shifts",
+      "min": 0.0,
+      "max": 2.0,
+      "spread": 2.0,
+      "deviation_spread": 2.0,
+      "share_ratio_min": 0.0,
+      "share_ratio_max": 1.5,
+      "gini": 0.312,
+      "gini_normalized": 0.312,
+      "people": {
+        "Avery": {
+          "actual": 2.0,
+          "fair_share": 1.33
+        },
+        "Bilal": {
+          "actual": 0.0,
+          "fair_share": 1.33
+        },
+        "Chiara": {
+          "actual": 2.0,
+          "fair_share": 1.33
+        },
+        "Dmitri": {
+          "actual": 2.0,
+          "fair_share": 1.33
+        },
+        "Elena": {
+          "actual": 1.0,
+          "fair_share": 1.33
+        },
+        "Farid": {
+          "actual": 1.0,
+          "fair_share": 1.33
+        },
+        "Greta": {
+          "actual": 0.0,
+          "fair_share": 0.0
+        },
+        "Hiro": {
+          "actual": 2.0,
+          "fair_share": 1.33
+        },
+        "Imani": {
+          "actual": 2.0,
+          "fair_share": 1.33
+        },
+        "Jonas": {
+          "actual": 1.0,
+          "fair_share": 1.33
+        },
+        "Kavya": {
+          "actual": 1.0,
+          "fair_share": 1.33
+        },
+        "Luca": {
+          "actual": 0.0,
+          "fair_share": 0.67
+        }
+      }
+    }
+  ],
+  "preferences": {
+    "preferred_assignments": 11,
+    "avoided_assignments": 0,
+    "people_with_preferences": 5,
+    "people_with_avoids": 3
+  },
+  "hard_rule_violations": []
+}
