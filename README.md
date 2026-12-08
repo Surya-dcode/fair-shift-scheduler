@@ -2,16 +2,18 @@
 
 [![CI](https://github.com/Surya-dcode/fair-shift-scheduler/actions/workflows/ci.yml/badge.svg)](https://github.com/Surya-dcode/fair-shift-scheduler/actions/workflows/ci.yml)
 
-Builds weekly shift schedules that are feasible, safe and fair. You describe the
-people, the shifts and the rules in a YAML file. The tool uses Google OR-Tools
-CP-SAT to find a schedule that meets every hard rule, then spreads hours, early
-shifts and overnight shifts as evenly as each person's availability allows.
-When no schedule exists, it tells you which shift cannot be filled and why.
+Scheduling a week of shifts by hand means juggling classes, hour limits, rest
+rules and preferences, and the result is often unfair to someone.
+fair-shift-scheduler builds the week for you. You describe the people, the
+shifts and the rules in a YAML file, and the tool uses Google OR-Tools CP-SAT to
+find a schedule that meets every hard rule. It then spreads hours, early shifts
+and overnight shifts as evenly as each person's availability allows. When no
+schedule exists, it tells you which shift cannot be filled and why.
 
 I first worked on this problem when I built a scheduling system for student
 telescope operators at a university observatory. This project is a cleaner,
-general, solver-based version of that idea. All people and data in this repo are
-made up.
+more general version of that idea, built on a solver. All people and data in
+this repo are made up.
 
 ## The problem
 
@@ -27,20 +29,20 @@ who answers email fastest gets the best shifts.
 The schedule is a set of yes/no decisions: does person P work shift S? CP-SAT, a
 constraint solver, searches over those decisions.
 
-1. **Hard rules first.** Availability, coverage, rest time, overnight limits and
-   max hours are constraints. A schedule that breaks any of them is never
+1. Hard rules come first. Availability, coverage, rest time, overnight limits
+   and max hours are constraints. A schedule that breaks any of them is never
    returned.
-2. **Then fairness.** Among the schedules that meet every hard rule, the solver
-   minimizes a weighted score: how far people are from their fair share of
+2. Fairness comes next. Among the schedules that meet every hard rule, the
+   solver minimizes a weighted score: how far people are from their fair share of
    hours, early shifts and overnight shifts, plus preferences and stability.
-3. **Check independently.** Every result is re-checked by `checker.py`, which
+3. Every result is checked again by `checker.py`, an independent checker that
    reads the finished schedule as plain data and does not use the solver model.
-4. **Explain failure.** If no schedule exists, `explain` finds the shifts that
-   cannot be covered and the smallest set of requirements that conflict.
+4. If no schedule exists, `explain` finds the shifts that cannot be covered
+   and the smallest set of requirements that conflict.
 
 ## Constraints
 
-Hard constraints. The solver never breaks these.
+Hard constraints, which the solver never breaks:
 
 | Constraint | Config | Plain-English meaning |
 |---|---|---|
@@ -54,7 +56,7 @@ Hard constraints. The solver never breaks these.
 | Shifts per day | `rules.max_shifts_per_day` | Nobody starts more than this many shifts on one day. |
 | Max hours | `people[].max_hours` | Nobody works more than their weekly hour limit. |
 
-Soft goals. The solver trades these off using `weights`.
+Soft goals, which the solver trades off using `weights`:
 
 | Goal | Weight | Plain-English meaning |
 |---|---|---|
@@ -67,9 +69,10 @@ Soft goals. The solver trades these off using `weights`.
 
 ## How fairness works
 
-Raw equality would be unfair. Someone in class every morning cannot take as many
-early shifts as someone who is free all week. They should not count as
-under-scheduled, and others should not have to give up shifts to match them.
+Treating everyone equally on raw numbers would be unfair. Someone in class
+every morning cannot take as many early shifts as someone who is free all week.
+They should not count as under-scheduled, and others should not have to give up
+shifts to match them.
 
 So each person gets a **fair share** for each metric:
 
@@ -112,8 +115,8 @@ rarely possible. A spread of one shift length is often the best there is.
 | overnight | 23:00-07:00 | 2, at least 1 senior |
 
 People have class blocks, one person is only free on weekends and weekday
-nights, and a few have preferences. Rules: 8 h rest, no back-to-back overnights,
-at most 2 overnights per person, one shift per day.
+nights, and a few have preferences. The rules are 8 h rest, no back-to-back
+overnights, at most 2 overnights per person and one shift per day.
 
 ```
 fairshift solve examples/observatory_week.yaml --out examples/out --time-limit 20 --seed 0
@@ -319,7 +322,7 @@ first part names each blocked person and the class or block that stops them.
 
 ## Limitations
 
-- One week at a time. The overnight cap and the back-to-back rule do not look at
+- The scheduler plans one week at a time. The overnight cap and the back-to-back rule do not look at
   the previous week; only the soft stability bonus does.
 - Capacity and fair share are estimates. They respect availability, max hours,
   shifts per day and the overnight limits, but not the rest rule between shifts
